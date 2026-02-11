@@ -1,43 +1,21 @@
 <!-- V2 Dear what are you doing here 😂 now do some work add a feature and raise a pull request to this PROJECTTTTTT -->
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>The Daily Ledger - Pro Edition</title>
   <style>
-  .progress-text { 
-  font-size: 11px; 
-  font-weight: 700; 
-  color: #6c7a89; /* A classy slate gray */
-  margin-bottom: 8px; 
-  display: block; 
-  letter-spacing: 1px;
-}
-
-.progress-bar { 
-  height: 8px; 
-  background: #f0f0f0; 
-  border-radius: 10px; 
-  overflow: hidden; 
-}
-
-.progress-fill { 
-  height: 100%; 
-  width: 0; 
-  background: #2c3e50; /* Deep charcoal */
-  transition: width 0.6s ease; 
-}
     /* Typography & Global Theme */
     body {
       font-family: "Bodoni MT", "Times New Roman", serif;
       margin: 0;
-      background: #e9e4d9; /* Parchment-style background */
+      background: #e9e4d9; 
       color: #333;
       display: flex;
       justify-content: center;
-      padding: 30px 10px;
+      /* env() handles phone notches/safe areas */
+      padding: env(safe-area-inset-top, 30px) env(safe-area-inset-right, 10px) env(safe-area-inset-bottom, 30px) env(safe-area-inset-left, 10px);
     }
 
     .container {
@@ -48,23 +26,53 @@
       border: 1px solid #4a4a4a;
       box-shadow: 8px 8px 0px #4a4a4a;
       border-radius: 4px;
+      box-sizing: border-box; /* Ensures padding doesn't break width */
     }
 
     h2 {
-      font-family: "Matura MT Script Capitals", , cursive;
-      font-size: 3rem;
+      font-family: "Matura MT Script Capitals", cursive;
+      font-size: clamp(2rem, 8vw, 3rem); /* Responsive font size */
       text-align: center;
       margin: 0 0 20px 0;
       color: #2c3e50;
     }
 
-    /* User Authentication Section */
-    .user-auth { display: flex; gap: 8px; margin-bottom: 20px; }
-    .user-auth input { 
-        flex: 1; padding: 12px; font-family: "Times New Roman"; 
-        border: 1px solid #ccc; font-size: 1.1rem; border-radius: 4px;
+    /* THE FIX: User Authentication Section */
+    .user-auth { 
+      display: flex; 
+      gap: 8px; 
+      margin-bottom: 20px; 
+      flex-wrap: wrap; /* Allows buttons to jump to next line if needed */
     }
     
+    .user-auth input { 
+        flex: 1; 
+        min-width: 200px; /* Ensures input stays readable */
+        padding: 12px; 
+        font-family: "Times New Roman"; 
+        border: 1px solid #ccc; 
+        font-size: 1.1rem; 
+        border-radius: 4px;
+    }
+    
+    /* THE FIX: Task Input Section */
+    .task-input { 
+      display: flex; 
+      gap: 8px; 
+      margin-bottom: 20px; 
+      flex-wrap: wrap; 
+    }
+    
+    .task-input input { 
+        flex: 1; 
+        min-width: 200px; 
+        padding: 12px; 
+        border: 1px solid #ccc; 
+        font-family: "Times New Roman"; 
+        font-size: 1.2rem; 
+        border-radius: 4px;
+    }
+
     button {
       font-family: "Bodoni MT", serif;
       text-transform: uppercase;
@@ -74,6 +82,18 @@
       padding: 10px 15px;
       transition: all 0.2s ease;
       border-radius: 4px;
+      white-space: nowrap; /* Prevents text inside buttons from breaking */
+    }
+
+    /* Mobile Specific Overrides for Z Fold / Small Widths */
+    @media (max-width: 480px) {
+      .user-auth button, .task-input button {
+        flex: 1; /* Buttons grow to fill the row when stacked */
+        text-align: center;
+      }
+      .container {
+        padding: 15px; /* Saves space on small screens */
+      }
     }
 
     #regBtn { background: #fff; color: #000; }
@@ -83,23 +103,26 @@
       margin-bottom: 20px; display: none; 
     }
 
-    /* Task Input Section */
-    .task-input { display: flex; gap: 8px; margin-bottom: 20px; }
-    .task-input input { 
-        flex: 1; padding: 12px; border: 1px solid #ccc; 
-        font-family: "Times New Roman"; font-size: 1.2rem; border-radius: 4px;
-    }
     .task-input button { background: #196f3d; color: white; border: none; }
 
     /* STICKY PROGRESS BAR */
     .sticky-progress {
       position: sticky;
-      top: -1px; /* Sticks to the top of the viewport during scroll */
+      top: -1px; 
       background: #fff;
       padding: 15px 0;
       z-index: 1000;
       border-bottom: 2px double #2c3e50;
       margin-bottom: 20px;
+    }
+
+    .progress-text { 
+      font-size: 11px; 
+      font-weight: 700; 
+      color: #6c7a89; 
+      margin-bottom: 8px; 
+      display: block; 
+      letter-spacing: 1px;
     }
     
     .progress-bar { height: 18px; background: #eee; border: 1px solid #000; overflow: hidden; }
@@ -123,26 +146,25 @@
       border-bottom: 1px solid #eee;
     }
 
-    /* Completed Task Styling (Matches your previous codebase) */
     li.completed {
       text-decoration: line-through;
-      background-color: #c8e6c9; /* Light green background */
+      background-color: #c8e6c9; 
       border-left-color: #4caf50;
       color: #555;
     }
     
-    .task-left { display: flex; align-items: center; gap: 12px; flex: 1; }
-    .checkbox { width: 18px; height: 18px; cursor: pointer; }
+    .task-left { display: flex; align-items: center; gap: 12px; flex: 1; overflow: hidden; }
+    .task-left span { overflow: hidden; text-overflow: ellipsis; }
+    .checkbox { width: 18px; height: 18px; cursor: pointer; flex-shrink: 0; }
 
     .delete-btn { 
         background: none; border: none; color: #a93226; 
         font-size: 1.4rem; font-weight: bold; padding: 0 10px; cursor: pointer;
     }
-    .delete-btn:hover { color: #ff0000; transform: scale(1.2); }
 
     .reset-btn { 
         margin-top: 20px; background: #a93226; color: white; 
-        border: none; width: 100%; padding: 12px; 
+        border: none; width: 100%; padding: 12px; font-size: 1rem;
     }
 
     .hidden { display: none !important; }
@@ -169,12 +191,12 @@
       <button onclick="addTask()">Add Task</button>
     </div>
 
-<div class="sticky-progress">
-  <span class="progress-text" id="progText">COMPLETION BAR:</span>
-  <div class="progress-bar">
-    <div class="progress-fill" id="progressFill"></div>
-  </div>
-</div>
+    <div class="sticky-progress">
+      <span class="progress-text" id="progText">COMPLETION BAR:</span>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
 
     <ul id="taskList"></ul>
 
@@ -185,13 +207,11 @@
     let tasks = [];
     let currentUser = null;
 
-    // --- Authentication ---
     function registerUser() {
       const name = document.getElementById('username').value.trim();
       if (!name) return alert('Please enter a username.');
       const users = JSON.parse(localStorage.getItem('users') || '{}');
       if (users[name]) return alert('User already exists.');
-      
       users[name] = [];
       localStorage.setItem('users', JSON.stringify(users));
       alert('Registration successful! Please login.');
@@ -200,18 +220,13 @@
     function loginUser() {
       const name = document.getElementById('username').value.trim();
       const users = JSON.parse(localStorage.getItem('users') || '{}');
-
       if (!users[name]) return alert('User not found.');
-
       currentUser = name;
       tasks = users[name];
-      
-      // UI State Change
       document.getElementById('welcomeMsg').innerText = `Welcome, Dear ${name}`;
       document.getElementById('welcomeMsg').classList.remove('hidden');
       document.getElementById('authBox').classList.add('hidden');
       document.getElementById('logoutBtn').style.display = 'block';
-
       renderTasks();
     }
 
@@ -225,12 +240,10 @@
       renderTasks();
     }
 
-    // --- Task Core ---
     function addTask() {
       if (!currentUser) return alert('Please login first.');
       const input = document.getElementById('newTask');
       if (!input.value.trim()) return;
-
       tasks.push({ text: input.value.trim(), completed: false });
       input.value = '';
       saveAndRender();
@@ -262,11 +275,9 @@
     function renderTasks() {
       const list = document.getElementById('taskList');
       list.innerHTML = '';
-
       tasks.forEach((task, index) => {
         const li = document.createElement('li');
         li.className = task.completed ? 'completed' : '';
-        
         li.innerHTML = `
           <div class="task-left">
             <input type="checkbox" class="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${index})">
@@ -286,12 +297,11 @@
       const total = tasks.length;
       const done = tasks.filter(t => t.completed).length;
       const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-      
       const fill = document.getElementById('progressFill');
       fill.style.width = pct + '%';
       fill.innerText = pct + '%';
     }
   </script>
 </body>
-
 </html>
+
