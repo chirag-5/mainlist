@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Daily Ledger - Pro Edition</title>
+  <style>
+  .progress-text { 
+  font-size: 11px; 
+  font-weight: 700; 
+  color: #6c7a89; /* A classy slate gray */
+  margin-bottom: 8px; 
+  display: block; 
+  letter-spacing: 1px;
+}
+
+.progress-bar { 
+  height: 8px; 
+  background: #f0f0f0; 
+  border-radius: 10px; 
+  overflow: hidden; 
+}
+
+.progress-fill { 
+  height: 100%; 
+  width: 0; 
+  background: #2c3e50; /* Deep charcoal */
+  transition: width 0.6s ease; 
+}
+    /* Typography & Global Theme */
+    body {
+      font-family: "Bodoni MT", "Times New Roman", serif;
+      margin: 0;
+      background: #e9e4d9; /* Parchment-style background */
+      color: #333;
+      display: flex;
+      justify-content: center;
+      padding: 30px 10px;
+    }
+
+    .container {
+      max-width: 550px;
+      width: 100%;
+      background: #ffffff;
+      padding: 30px;
+      border: 1px solid #4a4a4a;
+      box-shadow: 8px 8px 0px #4a4a4a;
+      border-radius: 4px;
+    }
+
+    h2 {
+      font-family: "Matura MT Script Capitals", , cursive;
+      font-size: 3rem;
+      text-align: center;
+      margin: 0 0 20px 0;
+      color: #2c3e50;
+    }
+
+    /* User Authentication Section */
+    .user-auth { display: flex; gap: 8px; margin-bottom: 20px; }
+    .user-auth input { 
+        flex: 1; padding: 12px; font-family: "Times New Roman"; 
+        border: 1px solid #ccc; font-size: 1.1rem; border-radius: 4px;
+    }
+    
+    button {
+      font-family: "Bodoni MT", serif;
+      text-transform: uppercase;
+      font-weight: bold;
+      cursor: pointer;
+      border: 1px solid #000;
+      padding: 10px 15px;
+      transition: all 0.2s ease;
+      border-radius: 4px;
+    }
+
+    #regBtn { background: #fff; color: #000; }
+    #loginBtn { background: #000; color: #fff; }
+    #logoutBtn { 
+      background: #7b241c; color: #fff; width: 100%; 
+      margin-bottom: 20px; display: none; 
+    }
+
+    /* Task Input Section */
+    .task-input { display: flex; gap: 8px; margin-bottom: 20px; }
+    .task-input input { 
+        flex: 1; padding: 12px; border: 1px solid #ccc; 
+        font-family: "Times New Roman"; font-size: 1.2rem; border-radius: 4px;
+    }
+    .task-input button { background: #196f3d; color: white; border: none; }
+
+    /* STICKY PROGRESS BAR */
+    .sticky-progress {
+      position: sticky;
+      top: -1px; /* Sticks to the top of the viewport during scroll */
+      background: #fff;
+      padding: 15px 0;
+      z-index: 1000;
+      border-bottom: 2px double #2c3e50;
+      margin-bottom: 20px;
+    }
+    
+    .progress-bar { height: 18px; background: #eee; border: 1px solid #000; overflow: hidden; }
+    .progress-fill { 
+      height: 100%; width: 0; background: #196f3d; 
+      text-align: center; color: white; line-height: 18px; 
+      font-size: 12px; transition: width 0.4s ease; 
+    }
+
+    /* Task List Styling */
+    ul { list-style: none; padding: 0; }
+    li {
+      padding: 12px;
+      background: #fdfdfd;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-left: 5px solid #2196f3;
+      border-radius: 4px;
+      border-bottom: 1px solid #eee;
+    }
+
+    /* Completed Task Styling (Matches your previous codebase) */
+    li.completed {
+      text-decoration: line-through;
+      background-color: #c8e6c9; /* Light green background */
+      border-left-color: #4caf50;
+      color: #555;
+    }
+    
+    .task-left { display: flex; align-items: center; gap: 12px; flex: 1; }
+    .checkbox { width: 18px; height: 18px; cursor: pointer; }
+
+    .delete-btn { 
+        background: none; border: none; color: #a93226; 
+        font-size: 1.4rem; font-weight: bold; padding: 0 10px; cursor: pointer;
+    }
+    .delete-btn:hover { color: #ff0000; transform: scale(1.2); }
+
+    .reset-btn { 
+        margin-top: 20px; background: #a93226; color: white; 
+        border: none; width: 100%; padding: 12px; 
+    }
+
+    .hidden { display: none !important; }
+    #welcomeMsg { text-align: center; font-style: italic; margin-bottom: 15px; color: #2c3e50; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>The Daily Ledger</h2>
+
+    <div id="welcomeMsg" class="hidden"></div>
+
+    <div class="user-auth" id="authBox">
+      <input type="text" id="username" placeholder="Enter Username ...">
+      <button id="regBtn" onclick="registerUser()">Register</button>
+      <button id="loginBtn" onclick="loginUser()">Login</button>
+    </div>
+    
+    <button id="logoutBtn" onclick="logoutUser()">Log Out</button>
+
+    <div class="task-input">
+      <input type="text" id="newTask" placeholder="Add a new entry..." onkeypress="if(event.key==='Enter') addTask()">
+      <button onclick="addTask()">Add Task</button>
+    </div>
+
+<div class="sticky-progress">
+  <span class="progress-text" id="progText">COMPLETION BAR:</span>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</div>
+
+    <ul id="taskList"></ul>
+
+    <button class="reset-btn" onclick="resetList()">Wipe Task List</button>
+  </div>
+
+  <script>
+    let tasks = [];
+    let currentUser = null;
+
+    // --- Authentication ---
+    function registerUser() {
+      const name = document.getElementById('username').value.trim();
+      if (!name) return alert('Please enter a username.');
+      const users = JSON.parse(localStorage.getItem('users') || '{}');
+      if (users[name]) return alert('User already exists.');
+      
+      users[name] = [];
+      localStorage.setItem('users', JSON.stringify(users));
+      alert('Registration successful! Please login.');
+    }
+
+    function loginUser() {
+      const name = document.getElementById('username').value.trim();
+      const users = JSON.parse(localStorage.getItem('users') || '{}');
+
+      if (!users[name]) return alert('User not found.');
+
+      currentUser = name;
+      tasks = users[name];
+      
+      // UI State Change
+      document.getElementById('welcomeMsg').innerText = `Welcome, Dear ${name}`;
+      document.getElementById('welcomeMsg').classList.remove('hidden');
+      document.getElementById('authBox').classList.add('hidden');
+      document.getElementById('logoutBtn').style.display = 'block';
+
+      renderTasks();
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      tasks = [];
+      document.getElementById('welcomeMsg').classList.add('hidden');
+      document.getElementById('authBox').classList.remove('hidden');
+      document.getElementById('logoutBtn').style.display = 'none';
+      document.getElementById('username').value = '';
+      renderTasks();
+    }
+
+    // --- Task Core ---
+    function addTask() {
+      if (!currentUser) return alert('Please login first.');
+      const input = document.getElementById('newTask');
+      if (!input.value.trim()) return;
+
+      tasks.push({ text: input.value.trim(), completed: false });
+      input.value = '';
+      saveAndRender();
+    }
+
+    function toggleTask(index) {
+      tasks[index].completed = !tasks[index].completed;
+      saveAndRender();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveAndRender();
+    }
+
+    function resetList() {
+      if (!currentUser || !confirm('Clear all entries?')) return;
+      tasks = [];
+      saveAndRender();
+    }
+
+    function saveAndRender() {
+      const users = JSON.parse(localStorage.getItem('users'));
+      users[currentUser] = tasks;
+      localStorage.setItem('users', JSON.stringify(users));
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+        li.className = task.completed ? 'completed' : '';
+        
+        li.innerHTML = `
+          <div class="task-left">
+            <input type="checkbox" class="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${index})">
+            <span>${task.text}</span>
+          </div>
+          <div>
+            ${task.completed ? '✅' : ''}
+            <button class="delete-btn" onclick="deleteTask(${index})">×</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.completed).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      
+      const fill = document.getElementById('progressFill');
+      fill.style.width = pct + '%';
+      fill.innerText = pct + '%';
+    }
+  </script>
+</body>
+</html>
